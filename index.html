@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioBank APP Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/jsqr/dist/jsQR.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">BioBank</div>
+    <div class="actions">
+      <button id="lang-toggle" class="ghost-btn">中/EN</button>
+      <button id="reset-data" class="ghost-btn" data-i18n="resetData">Reset Data</button>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-target="dashboard" data-i18n="dashboard">Dashboard</button>
+    <button class="tab-btn" data-target="scan" data-i18n="scan">Scan</button>
+    <button class="tab-btn" data-target="boxes" data-i18n="boxes">Boxes</button>
+    <button class="tab-btn" data-target="sample-in" data-i18n="sampleIn">Sample In</button>
+    <button class="tab-btn" data-target="sample-search" data-i18n="sampleSearch">Search</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="page active">
+      <h2 data-i18n="dashboard">Dashboard</h2>
+      <div id="device-cards" class="card-grid"></div>
+    </section>
+
+    <section id="scan" class="page">
+      <h2 data-i18n="scan">Scan</h2>
+      <div class="scan-panel">
+        <div class="video-wrapper">
+          <video id="video" muted playsinline></video>
+          <canvas id="scan-canvas"></canvas>
+          <div id="scan-overlay"></div>
+        </div>
+        <div class="scan-actions">
+          <button id="start-scan" class="primary" data-i18n="startScan">Start Scan</button>
+          <button id="switch-camera" data-i18n="switchCamera">Switch Camera</button>
+          <div id="scan-result" class="info"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="boxes" class="page">
+      <div class="section-header">
+        <h2 data-i18n="boxes">Boxes</h2>
+        <div class="box-selectors">
+          <label>
+            <span data-i18n="device">Device</span>
+            <select id="device-select"></select>
+          </label>
+          <label>
+            <span data-i18n="box">Box</span>
+            <select id="box-select"></select>
+          </label>
+        </div>
+      </div>
+      <div id="layout-panel" class="card">
+        <div class="layout-header">
+          <div>
+            <h3 data-i18n="freezerLayout">Freezer Layout</h3>
+            <p id="layout-desc" class="muted"></p>
+          </div>
+          <div class="legend">
+            <span class="legend-item occupied" data-i18n="occupiedSlot">Occupied rack</span>
+            <span class="legend-item empty" data-i18n="emptySlot">Empty rack</span>
+          </div>
+        </div>
+        <div id="device-layout" class="layout-grid"></div>
+      </div>
+      <div id="box-info" class="info"></div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="sample-in" class="page">
+      <h2 data-i18n="sampleIn">Sample In</h2>
+      <form id="sample-form" class="card">
+        <div class="form-row">
+          <label data-i18n="sampleId">Sample ID</label>
+          <input id="sample-id" required />
+        </div>
+        <div class="form-row">
+          <label data-i18n="sampleName">Sample Name</label>
+          <input id="sample-name" />
+        </div>
+        <div class="form-row">
+          <label data-i18n="sampleType">Sample Type</label>
+          <select id="sample-type">
+            <option value="cell" data-i18n="typeCell">Cell</option>
+            <option value="tissue" data-i18n="typeTissue">Tissue</option>
+            <option value="pbmc" data-i18n="typePBMC">PBMC</option>
+            <option value="plasma" data-i18n="typePlasma">Plasma</option>
+            <option value="dna" data-i18n="typeDNA">DNA</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="source">Source</label>
+          <input id="sample-source" />
+        </div>
+        <div class="form-row">
+          <label data-i18n="organ">Organ</label>
+          <input id="sample-organ" list="organ-options" />
+          <datalist id="organ-options">
+            <option value="Lung"></option>
+            <option value="Liver"></option>
+            <option value="PBMC"></option>
+            <option value="BALF"></option>
+          </datalist>
+        </div>
+        <div class="form-row">
+          <label data-i18n="device">Device</label>
+          <select id="form-device"></select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="box">Box</label>
+          <select id="form-box"></select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="position">Position</label>
+          <input id="form-position" placeholder="A1" />
+        </div>
+        <div class="form-row">
+          <label data-i18n="note">Note</label>
+          <textarea id="sample-note"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary" data-i18n="save">Save</button>
+          <button type="button" id="clear-memory" data-i18n="clearMemory">Clear Memory</button>
+        </div>
+        <div id="form-status" class="info"></div>
+      </form>
+    </section>
+
+    <section id="sample-search" class="page">
+      <h2 data-i18n="sampleSearch">Search</h2>
+      <div class="card">
+        <div class="form-row">
+          <label data-i18n="sampleId">Sample ID</label>
+          <input id="search-id" placeholder="SMP-001" />
+        </div>
+        <div class="form-row">
+          <label data-i18n="sampleType">Sample Type</label>
+          <select id="search-type">
+            <option value="">--</option>
+            <option value="cell" data-i18n="typeCell">Cell</option>
+            <option value="tissue" data-i18n="typeTissue">Tissue</option>
+            <option value="pbmc" data-i18n="typePBMC">PBMC</option>
+            <option value="plasma" data-i18n="typePlasma">Plasma</option>
+            <option value="dna" data-i18n="typeDNA">DNA</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="organ">Organ</label>
+          <input id="search-organ" />
+        </div>
+        <div class="form-row">
+          <label data-i18n="device">Device</label>
+          <select id="search-device"></select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="statusFilter">Status</label>
+          <select id="search-status">
+            <option value="in" data-i18n="inStorageOnly">In Storage</option>
+            <option value="out" data-i18n="takenOutOnly">Taken Out</option>
+            <option value="destroyed" data-i18n="destroyedOnly">Destroyed</option>
+            <option value="all" data-i18n="allStatuses">All</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button id="search-btn" class="primary" data-i18n="search">Search</button>
+        </div>
+      </div>
+      <div id="search-results" class="card"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title"></h3>
+        <button id="modal-close">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
